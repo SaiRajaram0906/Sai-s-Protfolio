@@ -3,10 +3,13 @@ import ProjectDashboard from '../components/ProjectDashboard';
 import ProfileCard from '../components/ProfileCard';
 import TechStack from '../components/TechStack';
 import Experience from '../components/Experience';
-import HeroCards from '../components/HeroCards';
 import ProfileHighlights from '../components/ProfileHighlights';
+import CurrentlyLearning from '../components/CurrentlyLearning';
 import ContactSection from '../components/ContactSection';
 import Footer from '../components/Footer';
+import SiteNav from '../components/SiteNav';
+import SiteShell from '../components/SiteShell';
+import { listProjects } from '../lib/projectStore';
 import styles from '../styles/page.module.css';
 
 export const metadata = {
@@ -14,41 +17,37 @@ export const metadata = {
   description: 'Full-Stack Developer & Creative Technologist',
 };
 
-export default function Home() {
+// The page is prebuilt with its projects, and rebuilt whenever the admin screen saves a change.
+export const dynamic = 'force-static';
+
+export default async function Home() {
+  const projects = await listProjects();
+
   return (
-    <main>
-      <VideoIntro />
+    <SiteShell initialProjects={projects}>
+      <SiteNav />
+      <main id="top">
+        <VideoIntro />
 
-      {/* Projects section — two-column layout:
-          Left: Projects header + description + Tech Stack
-          Right: Profile Card with stats and experience areas */}
-      <section id="work" className={styles.nextSection}>
-        <div className={styles.workHeaderGrid}>
-          <div className={styles.workHeaderLeft}>
-            <p className={styles.sectionLabel}>Selected Work</p>
-            <h2 className={styles.sectionTitle}>Projects & Experiments</h2>
-            <p className={styles.sectionBody}>
-              Building at the intersection of AI, cinematic design, and modern engineering.
-            </p>
-            {/* Tech Stack integrated into left column */}
+        <section id="work" className={styles.nextSection}>
+          <ProjectDashboard />
+
+          <div id="skills" className={styles.workHeaderGrid}>
             <TechStack />
+            <ProfileCard />
           </div>
+        </section>
 
-          <ProfileCard />
-        </div>
+        <Experience />
 
-        <ProjectDashboard />
-      </section>
+        <ProfileHighlights />
 
-      <Experience />
+        <CurrentlyLearning />
 
-      <HeroCards />
+        <ContactSection />
 
-      <ProfileHighlights />
-
-      <ContactSection />
-
-      <Footer />
-    </main>
+        <Footer />
+      </main>
+    </SiteShell>
   );
 }

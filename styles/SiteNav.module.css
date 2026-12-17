@@ -1,0 +1,126 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  background: rgba(9, 9, 9, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: 'Inter', system-ui, sans-serif;
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition: transform 0.3s ease, visibility 0.3s;
+}
+
+.shown {
+  visibility: visible;
+  transform: none;
+}
+
+.inner {
+  width: min(86vw, 1240px);
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fafaf8;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link,
+.resume {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(232, 228, 220, 0.72);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.link:hover {
+  color: #fafaf8;
+}
+
+.link[aria-current] {
+  color: #ffb066;
+}
+
+.resume {
+  margin-left: 8px;
+  color: #fafaf8;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.resume:hover {
+  border-color: #ff7a00;
+}
+
+.menuButton {
+  display: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: #fafaf8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .menuButton {
+    display: block;
+  }
+
+  .links {
+    position: absolute;
+    inset: 64px 0 auto;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 7vw 20px;
+    background: #0c0c0c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .links.open {
+    display: flex;
+  }
+
+  .link {
+    padding: 14px 0;
+    font-size: 16px;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .resume {
+    margin: 16px 0 0;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

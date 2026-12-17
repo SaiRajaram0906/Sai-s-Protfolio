@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import styles from '../styles/page.module.css';
+import { useProjectStats } from './SiteShell';
+import useReveal from './useReveal';
 
 const CERTIFICATIONS = [
   { title: 'Machine Learning Internship', org: 'Corizo' },
   { title: 'Data Analytics Job Simulation', org: 'Deloitte' },
+  { title: '150 Days Badge', org: 'LeetCode' },
 ];
-
 
 const CORE_COMPETENCIES = [
   'Data Processing',
@@ -37,65 +38,82 @@ function AchievementIcon() {
   );
 }
 
-function useReveal() {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+function MedalIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" width="20" height="20">
+      <circle cx="12" cy="15" r="5.5" />
+      <path d="M9 10 5.5 3M15 10l3.5-7M9.5 3 12 8.5 14.5 3M12 13v4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || typeof window === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+const AWARDS = [
+  {
+    position: 'Winner',
+    title: 'Gateway 2026',
+    org: 'Online Hackathon',
+    Icon: AchievementIcon,
+  },
+  {
+    position: 'First Runner-up',
+    title: 'LEAP Open House 2026',
+    Icon: MedalIcon,
+  },
+  {
+    position: 'Certified',
+    title: 'AWS Certified AI Practitioner',
+    org: 'Amazon Web Services',
+    Icon: CertIcon,
+  },
+];
 
-  return [ref, visible];
+function AwardCard({ award, index }) {
+  const [ref, visible] = useReveal(0.2);
+  const { Icon } = award;
+
+  return (
+    <li
+      ref={ref}
+      className={`${styles.awardCard} ${visible ? styles.cardVisible : ''}`}
+      style={{ transitionDelay: visible ? `${index * 90}ms` : '0ms' }}
+    >
+      <span className={styles.awardIcon}>
+        <Icon />
+      </span>
+      <p className={styles.awardPosition}>{award.position}</p>
+      <h3 className={styles.awardTitle}>{award.title}</h3>
+      {award.org && <p className={styles.awardOrg}>{award.org}</p>}
+    </li>
+  );
 }
 
 export default function ProfileHighlights() {
-  const [certRef, certVisible] = useReveal();
-  const [achieveRef, achieveVisible] = useReveal();
-  const [coreRef, coreVisible] = useReveal();
-  const [projectCount, setProjectCount] = useState(6);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const loadStats = () => {
-      try {
-        const raw = window.localStorage.getItem('portfolioProjects') || window.localStorage.getItem('cinematicPortfolioProjects');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            setProjectCount(parsed.length);
-          }
-        }
-      } catch (error) {
-        console.warn('Failed to load project count in ProfileHighlights:', error);
-      }
-    };
-
-    loadStats();
-    window.addEventListener('portfolio_projects_updated', loadStats);
-    return () => {
-      window.removeEventListener('portfolio_projects_updated', loadStats);
-    };
-  }, []);
+  const [certRef, certVisible] = useReveal(0.2);
+  const [achieveRef, achieveVisible] = useReveal(0.2);
+  const [coreRef, coreVisible] = useReveal(0.2);
+  const { projectCount } = useProjectStats();
 
   const achievements = [
     `Built ${projectCount}+ Projects`,
+    'Robovanta State-Level Hackathon',
     'Full Stack Development',
     'Machine Learning Projects',
     'Database Automation Systems',
   ];
 
   return (
-    <section className={styles.highlightsSection}>
+    <section id="achievements" className={styles.highlightsSection}>
+      <header className={styles.highlightsHeader}>
+        <p className={styles.sectionLabel}>Recognition</p>
+        <h2 className={styles.sectionTitle}>Achievements</h2>
+      </header>
+
+      <ul className={styles.awardGrid}>
+        {AWARDS.map((award, index) => (
+          <AwardCard key={award.title} award={award} index={index} />
+        ))}
+      </ul>
+
       <div className={styles.highlightsGrid}>
         <div
           ref={certRef}
@@ -121,7 +139,7 @@ export default function ProfileHighlights() {
           ref={achieveRef}
           className={`${styles.highlightCard} ${achieveVisible ? styles.cardVisible : ''}`}
         >
-          <h3 className={styles.highlightCardTitle}>Achievements</h3>
+          <h3 className={styles.highlightCardTitle}>Highlights</h3>
           <ul className={styles.achievementList}>
             {achievements.map((item) => (
               <li key={item}>

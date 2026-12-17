@@ -71,7 +71,7 @@ export default function Footer() {
 
         <div className={styles.footerBottomRow}>
           <span className={styles.footerCopyright}>&copy; {year} Sai Rajaram J</span>
-          <span className={styles.footerBuiltWith}>Built with React &middot; Next.js &middot; TypeScript</span>
+          <span className={styles.footerBuiltWith}>Built with React &middot; Next.js &middot; PostgreSQL</span>
         </div>
       </div>
     </footer>

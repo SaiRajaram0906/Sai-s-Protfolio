@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from '../styles/page.module.css';
 import { EXPERIENCE_ITEMS } from './Experience';
+import { useProjectStats } from './SiteShell';
 
 const EXPERIENCE_AREAS = ['AI & ML', 'Full Stack Development', 'Database Design', 'UI/UX'];
 
@@ -45,8 +46,7 @@ function ProfileStat({ stat, active, delay }) {
 export default function ProfileCard() {
   const cardRef = useRef(null);
   const [visible, setVisible] = useState(false);
-  const [projectCount, setProjectCount] = useState(6);
-  const [techCount, setTechCount] = useState(26);
+  const { projectCount, techCount } = useProjectStats();
 
   useEffect(() => {
     const node = cardRef.current;
@@ -59,35 +59,6 @@ export default function ProfileCard() {
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const loadStats = () => {
-      try {
-        const raw = window.localStorage.getItem('portfolioProjects') || window.localStorage.getItem('cinematicPortfolioProjects');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            setProjectCount(parsed.length);
-            const techs = new Set();
-            parsed.forEach((p) => (p.tools || []).forEach((t) => techs.add(t)));
-            if (techs.size > 0) {
-              setTechCount(techs.size);
-            }
-          }
-        }
-      } catch (error) {
-        console.warn('Failed to load dynamic stats in ProfileCard:', error);
-      }
-    };
-
-    loadStats();
-    window.addEventListener('portfolio_projects_updated', loadStats);
-    return () => {
-      window.removeEventListener('portfolio_projects_updated', loadStats);
-    };
   }, []);
 
   const internshipCount = EXPERIENCE_ITEMS.filter((item) =>

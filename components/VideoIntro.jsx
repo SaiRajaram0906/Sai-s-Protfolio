@@ -11,9 +11,9 @@ export default function VideoIntro() {
   const contentRef = useRef(null);
   const scrollIndicatorRef = useRef(null);
 
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [showEnableSoundBtn, setShowEnableSoundBtn] = useState(false);
+  const [showEnableSoundBtn, setShowEnableSoundBtn] = useState(true);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -34,45 +34,12 @@ export default function VideoIntro() {
     return () => ctx?.revert();
   }, []);
 
-  // Attempt to autoplay with sound enabled and handle browser policies
+  // Always starts muted. Sound plays only when the visitor presses a sound button.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-
-    v.muted = false;
-
-    const unmuteOnInteraction = () => {
-      if (v.muted) {
-        v.muted = false;
-        setIsMuted(false);
-        setShowEnableSoundBtn(false);
-      }
-      document.removeEventListener('click', unmuteOnInteraction);
-      document.removeEventListener('touchstart', unmuteOnInteraction);
-    };
-
-    v.play()
-      .then(() => {
-        // Success: browser allowed sound to autoplay
-        setIsMuted(false);
-        setShowEnableSoundBtn(false);
-      })
-      .catch((err) => {
-        // Blocked: play muted, show minimal "Enable Sound" button
-        console.log('Unmuted autoplay blocked, playing muted until interaction:', err.message);
-        v.muted = true;
-        setIsMuted(true);
-        setShowEnableSoundBtn(true);
-        v.play().catch(console.error);
-
-        document.addEventListener('click', unmuteOnInteraction);
-        document.addEventListener('touchstart', unmuteOnInteraction);
-      });
-
-    return () => {
-      document.removeEventListener('click', unmuteOnInteraction);
-      document.removeEventListener('touchstart', unmuteOnInteraction);
-    };
+    v.muted = true;
+    v.play().catch(() => setIsPlaying(false));
   }, []);
 
   const toggleMute = () => {
@@ -121,7 +88,7 @@ export default function VideoIntro() {
       {/* Foreground talking-head video */}
       <div className={styles.fgVideoWrap}>
         <div className={styles.fgVideoInner}>
-          <video ref={videoRef} className={styles.fgVideo} src="/hero.mp4" playsInline loop onEnded={() => setIsPlaying(false)} />
+          <video ref={videoRef} className={styles.fgVideo} src="/hero.mp4" muted playsInline loop onEnded={() => setIsPlaying(false)} />
           <div className={styles.videoRim} />
         </div>
       </div>
